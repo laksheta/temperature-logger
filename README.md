@@ -7,7 +7,9 @@ A Windows 11 desktop app for reading CPU and GPU temperatures directly. Later re
 1. Download [TemperatureLogger.exe for Windows x64](https://github.com/laksheta/temperature-logger/releases/latest/download/TemperatureLogger.exe).
 2. Open the downloaded file from File Explorer. The app is self-contained and runs directly.
 
-![Temperature Logger showing live Ryzen 7 260 and RTX 5050 temperatures on Windows](visuals/temperature-logger.jpg)
+![Temperature Logger showing the recorded Ryzen 7 260 and RTX 5050 readings](visuals/temperature-logger.png)
+
+*App preview rendered from a sample recorded on the ASUS TUF Gaming A16.*
 
 [Visual overview](visuals/README.md)
 
