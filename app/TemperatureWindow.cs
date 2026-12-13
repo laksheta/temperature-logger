@@ -12,6 +12,7 @@ internal sealed class TemperatureWindow : Form
     private readonly System.Windows.Forms.Timer refreshTimer = new();
     private readonly ToolTip details = new();
     private readonly Font readingFont;
+    private readonly Font statusFont;
     private readonly Label cpuValue = new() { Name = "cpuValue" };
     private readonly Label gpuValue = new() { Name = "gpuValue" };
     private readonly Label cpuDevice = new();
@@ -46,12 +47,13 @@ internal sealed class TemperatureWindow : Form
     {
         this.readTemperatures = readTemperatures;
         readingFont = new Font(Font.FontFamily, 22, FontStyle.Bold);
+        statusFont = new Font(Font.FontFamily, 16, FontStyle.Bold);
 
         Text = "Temperature Logger";
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(540, 232);
-        MinimumSize = SizeFromClientSize(new Size(500, 232));
+        ClientSize = new Size(540, 258);
+        MinimumSize = SizeFromClientSize(new Size(500, 258));
 
         var layout = new TableLayoutPanel
         {
@@ -92,12 +94,12 @@ internal sealed class TemperatureWindow : Form
             Margin = new Padding(0, 0, 8, 0)
         };
         var readings = new TableLayoutPanel { ColumnCount = 1, RowCount = 2, Dock = DockStyle.Fill };
-        readings.RowStyles.Add(new RowStyle(SizeType.Percent, 65));
-        readings.RowStyles.Add(new RowStyle(SizeType.Percent, 35));
+        readings.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        readings.RowStyles.Add(new RowStyle(SizeType.Absolute, (2 * device.Font.Height) + device.Margin.Vertical));
 
         value.Text = "Waiting…";
         value.AccessibleName = $"{heading} temperature";
-        value.Font = readingFont;
+        value.Font = statusFont;
         value.Dock = DockStyle.Fill;
         value.TextAlign = ContentAlignment.MiddleLeft;
 
@@ -186,6 +188,7 @@ internal sealed class TemperatureWindow : Form
 
     private void DisplayReading(Label value, Label device, TemperatureReading? reading)
     {
+        value.Font = reading.HasValue ? readingFont : statusFont;
         value.Text = reading is { } temperature ? $"{temperature.Celsius:F1} °C" : "Unavailable";
         device.Text = reading?.DeviceName ?? string.Empty;
         details.SetToolTip(value, reading?.SensorName ?? string.Empty);
@@ -205,6 +208,7 @@ internal sealed class TemperatureWindow : Form
         if (disposing)
         {
             readingFont.Dispose();
+            statusFont.Dispose();
         }
     }
 }
