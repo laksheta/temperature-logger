@@ -1,0 +1,195 @@
+using System.Diagnostics;
+using System.Globalization;
+
+namespace TemperatureLogger;
+
+internal sealed class TemperatureWindow : Form
+{
+    private const int DefaultIntervalSeconds = 2;
+    private const int MaximumIntervalSeconds = 3600;
+
+    private readonly Func<TemperatureSample> readTemperatures;
+    private readonly System.Windows.Forms.Timer refreshTimer = new();
+    private readonly ToolTip details = new();
+    private readonly Font readingFont;
+    private readonly Label cpuValue = new() { Name = "cpuValue" };
+    private readonly Label gpuValue = new() { Name = "gpuValue" };
+    private readonly Label cpuDevice = new();
+    private readonly Label gpuDevice = new();
+    private readonly Label lastSample = new()
+    {
+        Name = "lastSample",
+        Text = "Last sampled: Waiting for first sample",
+        AutoSize = true,
+        Margin = new Padding(0, 16, 0, 12)
+    };
+    private readonly TextBox intervalInput = new()
+    {
+        Name = "intervalInput",
+        AccessibleName = "Sampling interval in seconds",
+        Width = 64,
+        MaxLength = 8,
+        Text = DefaultIntervalSeconds.ToString(CultureInfo.CurrentCulture)
+    };
+    private readonly Label intervalError = new()
+    {
+        Name = "intervalError",
+        AutoSize = true,
+        Visible = false,
+        ForeColor = SystemColors.WindowText,
+        Margin = new Padding(0, 6, 0, 0)
+    };
+
+    public TemperatureWindow(Func<TemperatureSample> readTemperatures)
+    {
+        this.readTemperatures = readTemperatures;
+        readingFont = new Font(Font.FontFamily, 22, FontStyle.Bold);
+
+        Text = "Temperature Logger";
+        AutoScaleMode = AutoScaleMode.Dpi;
+        StartPosition = FormStartPosition.CenterScreen;
+        ClientSize = new Size(540, 232);
+        MinimumSize = SizeFromClientSize(new Size(500, 232));
+
+        var layout = new TableLayoutPanel
+        {
+            ColumnCount = 2,
+            RowCount = 4,
+            Dock = DockStyle.Fill,
+            Padding = new Padding(18)
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        layout.Controls.Add(CreateReadingCard("CPU package", cpuValue, cpuDevice), 0, 0);
+        layout.Controls.Add(CreateReadingCard("NVIDIA GPU", gpuValue, gpuDevice), 1, 0);
+        layout.Controls.Add(lastSample, 0, 1);
+        layout.SetColumnSpan(lastSample, 2);
+        layout.Controls.Add(CreateIntervalControls(), 0, 2);
+        layout.SetColumnSpan(layout.GetControlFromPosition(0, 2)!, 2);
+        layout.Controls.Add(intervalError, 0, 3);
+        layout.SetColumnSpan(intervalError, 2);
+        Controls.Add(layout);
+
+        refreshTimer.Interval = DefaultIntervalSeconds * 1000;
+        refreshTimer.Tick += RefreshTemperatures;
+        Shown += RefreshTemperatures;
+    }
+
+    private GroupBox CreateReadingCard(string heading, Label value, Label device)
+    {
+        var card = new GroupBox
+        {
+            Text = heading,
+            Dock = DockStyle.Fill,
+            Padding = new Padding(12),
+            Margin = new Padding(0, 0, 8, 0)
+        };
+        var readings = new TableLayoutPanel { ColumnCount = 1, RowCount = 2, Dock = DockStyle.Fill };
+        readings.RowStyles.Add(new RowStyle(SizeType.Percent, 65));
+        readings.RowStyles.Add(new RowStyle(SizeType.Percent, 35));
+
+        value.Text = "Waiting…";
+        value.AccessibleName = $"{heading} temperature";
+        value.Font = readingFont;
+        value.Dock = DockStyle.Fill;
+        value.TextAlign = ContentAlignment.MiddleLeft;
+
+        device.AutoEllipsis = true;
+        device.Dock = DockStyle.Fill;
+        readings.Controls.Add(value, 0, 0);
+        readings.Controls.Add(device, 0, 1);
+        card.Controls.Add(readings);
+        return card;
+    }
+
+    private FlowLayoutPanel CreateIntervalControls()
+    {
+        var intervalControls = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            WrapContents = false,
+            Margin = Padding.Empty
+        };
+        var caption = new Label
+        {
+            Text = "Sampling interval (seconds)",
+            AutoSize = true,
+            Margin = new Padding(0, 7, 8, 0)
+        };
+        var apply = new Button { Name = "applyInterval", Text = "&Apply", AutoSize = true };
+        apply.Click += ApplyInterval;
+        AcceptButton = apply;
+        intervalControls.Controls.AddRange([caption, intervalInput, apply]);
+        return intervalControls;
+    }
+
+    private void ApplyInterval(object? sender, EventArgs args)
+    {
+        if (!int.TryParse(intervalInput.Text.Trim(), NumberStyles.None, CultureInfo.CurrentCulture, out var seconds)
+            || seconds is < 1 or > MaximumIntervalSeconds)
+        {
+            intervalError.Text = $"Enter a whole number from 1 to {MaximumIntervalSeconds}.";
+            intervalError.Visible = true;
+            return;
+        }
+
+        refreshTimer.Interval = seconds * 1000;
+        intervalError.Visible = false;
+    }
+
+    private async void RefreshTemperatures(object? sender, EventArgs args)
+    {
+        refreshTimer.Stop();
+
+        TemperatureSample sample;
+        try
+        {
+            sample = await Task.Run(readTemperatures);
+        }
+        catch (Exception error)
+        {
+            Debug.WriteLine(error);
+            sample = new TemperatureSample(DateTimeOffset.Now, null, null);
+        }
+
+        if (IsDisposed || Disposing)
+        {
+            return;
+        }
+
+        DisplayReading(cpuValue, cpuDevice, sample.Cpu);
+        DisplayReading(gpuValue, gpuDevice, sample.Gpu);
+        lastSample.Text = $"Last sampled: {sample.Timestamp.ToLocalTime():HH:mm:ss}";
+        details.SetToolTip(lastSample, sample.Timestamp.ToString("O", CultureInfo.InvariantCulture));
+        refreshTimer.Start();
+    }
+
+    private void DisplayReading(Label value, Label device, TemperatureReading? reading)
+    {
+        value.Text = reading is { } temperature ? $"{temperature.Celsius:F1} °C" : "Unavailable";
+        device.Text = reading?.DeviceName ?? string.Empty;
+        details.SetToolTip(value, reading?.SensorName ?? string.Empty);
+        details.SetToolTip(device, reading?.DeviceName ?? string.Empty);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            refreshTimer.Dispose();
+            details.Dispose();
+        }
+
+        base.Dispose(disposing);
+
+        if (disposing)
+        {
+            readingFont.Dispose();
+        }
+    }
+}
