@@ -22,8 +22,9 @@ internal sealed class TemperatureWindow : Form
         Name = "lastSample",
         Text = "Last sampled: Waiting for first sample",
         AutoSize = true,
-        Margin = new Padding(0, 16, 0, 12)
+        Margin = new Padding(0, 7, 8, 0)
     };
+    private readonly Button refreshNow = new() { Name = "refreshNow", Text = "&Refresh now", AutoSize = true };
     private readonly TextBox intervalInput = new()
     {
         Name = "intervalInput",
@@ -40,6 +41,7 @@ internal sealed class TemperatureWindow : Form
         ForeColor = SystemColors.WindowText,
         Margin = new Padding(0, 6, 0, 0)
     };
+    private bool isSampling;
     private int intervalMilliseconds = DefaultIntervalSeconds * 1000;
     private long sampleStartedAt;
 
@@ -71,8 +73,15 @@ internal sealed class TemperatureWindow : Form
 
         layout.Controls.Add(CreateReadingCard("CPU package", cpuValue, cpuDevice), 0, 0);
         layout.Controls.Add(CreateReadingCard("NVIDIA GPU", gpuValue, gpuDevice), 1, 0);
-        layout.Controls.Add(lastSample, 0, 1);
-        layout.SetColumnSpan(lastSample, 2);
+        var sampleControls = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            WrapContents = false,
+            Margin = new Padding(0, 12, 0, 4)
+        };
+        sampleControls.Controls.AddRange([lastSample, refreshNow]);
+        layout.Controls.Add(sampleControls, 0, 1);
+        layout.SetColumnSpan(sampleControls, 2);
         var intervalControls = CreateIntervalControls();
         layout.Controls.Add(intervalControls, 0, 2);
         layout.SetColumnSpan(intervalControls, 2);
@@ -81,6 +90,7 @@ internal sealed class TemperatureWindow : Form
         Controls.Add(layout);
 
         refreshTimer.Tick += RefreshTemperatures;
+        refreshNow.Click += RefreshTemperatures;
         Shown += RefreshTemperatures;
     }
 
@@ -153,6 +163,13 @@ internal sealed class TemperatureWindow : Form
 
     private async void RefreshTemperatures(object? sender, EventArgs args)
     {
+        if (isSampling)
+        {
+            return;
+        }
+
+        isSampling = true;
+        refreshNow.Enabled = false;
         refreshTimer.Stop();
         sampleStartedAt = Stopwatch.GetTimestamp();
 
@@ -176,6 +193,8 @@ internal sealed class TemperatureWindow : Form
         DisplayReading(gpuValue, gpuDevice, sample.Gpu);
         lastSample.Text = $"Last sampled: {sample.Timestamp.ToLocalTime():HH:mm:ss}";
         details.SetToolTip(lastSample, sample.Timestamp.ToString("O", CultureInfo.InvariantCulture));
+        isSampling = false;
+        refreshNow.Enabled = true;
         ScheduleNextSample();
     }
 
