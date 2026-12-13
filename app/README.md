@@ -25,7 +25,7 @@ dotnet publish app/TemperatureLogger.csproj --configuration Release --runtime wi
 
 ## Read temperatures
 
-The window shows the CPU package temperature, NVIDIA GPU core temperature, and the local time of the latest sample. The refresh starts at two seconds. Enter a whole number from 1 to 3600 and select **Apply** to change it while the app is open. Hover over a reading for the sensor name or over the last sample time for its full timestamp and UTC offset.
+The window shows the CPU package temperature, NVIDIA GPU core temperature, and the local time of the latest sample. The refresh starts at two seconds. Enter a whole number from 1 to 3600 and select **Apply** to change it while the app is open. Select **Refresh now** to take a fresh sample immediately. Automatic sampling resumes at the selected interval. Hover over a reading for the sensor name or over the last sample time for its full timestamp and UTC offset.
 
 The app reads sensors directly through LibreHardwareMonitorLib. It samples the CPU package or control sensor and selects an NVIDIA device for the GPU field. A missing reading displays **Unavailable** while the other reading continues to update.
 
