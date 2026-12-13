@@ -31,6 +31,6 @@ The app reads sensors directly through LibreHardwareMonitorLib. It samples the C
 
 The Ryzen package sensor uses PawnIO, and some sensor access may require administrator privileges. The NVIDIA GPU can report independently. [LibreHardwareMonitor sensor access](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor#librehardwaremonitorlib) · [PawnIO](https://pawnio.eu/)
 
-## Later phases
+## Planned features
 
-Export timestamped samples to CSV. Use fresh samples in memory for any future Bluetooth fan control through the [cooling pad controller](https://github.com/laksheta/vortex-bluetooth-cooling-pad).
+See the [Phase 2 plan](../milestones/02-recording-and-history/README.md) for session recording, the in-app temperature chart, and CSV export.

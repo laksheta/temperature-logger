@@ -1,6 +1,6 @@
 # Temperature Logger
 
-A Windows 11 desktop app for reading CPU and GPU temperatures directly. Later releases will add CSV logging and use live samples for optional fan control.
+A Windows 11 desktop app for reading CPU and GPU temperatures directly. Phase 2 plans to add session recording, temperature history, and CSV export.
 
 ## Download and run
 
@@ -29,5 +29,6 @@ Phase 1 is complete. Live Ryzen 7 260 package and RTX 5050 GPU temperatures were
 
 - [Build and run the Windows app](app/README.md)
 - [First milestone · Live temperatures](milestones/01-live-temperatures/README.md)
+- [Phase 2 · Recording and temperature history](milestones/02-recording-and-history/README.md)
 - [Build and test plan](tests/README.md)
 - [Bluetooth Vortex Cooling Pad](https://github.com/laksheta/vortex-bluetooth-cooling-pad) · Companion fan controller project
