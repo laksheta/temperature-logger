@@ -2,6 +2,8 @@
 
 A Windows 11 desktop app for reading CPU and GPU temperatures directly. Later releases will add CSV logging and use live samples for optional fan control.
 
+![Temperature Logger on Windows showing an RTX 5050 reading and an unavailable CPU package reading](visuals/temperature-logger.png)
+
 [Visual overview](visuals/README.md)
 
 ## Status
