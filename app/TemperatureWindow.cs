@@ -39,6 +39,8 @@ internal sealed class TemperatureWindow : Form
         ForeColor = SystemColors.WindowText,
         Margin = new Padding(0, 6, 0, 0)
     };
+    private int intervalMilliseconds = DefaultIntervalSeconds * 1000;
+    private long sampleStartedAt;
 
     public TemperatureWindow(Func<TemperatureSample> readTemperatures)
     {
@@ -69,13 +71,13 @@ internal sealed class TemperatureWindow : Form
         layout.Controls.Add(CreateReadingCard("NVIDIA GPU", gpuValue, gpuDevice), 1, 0);
         layout.Controls.Add(lastSample, 0, 1);
         layout.SetColumnSpan(lastSample, 2);
-        layout.Controls.Add(CreateIntervalControls(), 0, 2);
-        layout.SetColumnSpan(layout.GetControlFromPosition(0, 2)!, 2);
+        var intervalControls = CreateIntervalControls();
+        layout.Controls.Add(intervalControls, 0, 2);
+        layout.SetColumnSpan(intervalControls, 2);
         layout.Controls.Add(intervalError, 0, 3);
         layout.SetColumnSpan(intervalError, 2);
         Controls.Add(layout);
 
-        refreshTimer.Interval = DefaultIntervalSeconds * 1000;
         refreshTimer.Tick += RefreshTemperatures;
         Shown += RefreshTemperatures;
     }
@@ -138,13 +140,19 @@ internal sealed class TemperatureWindow : Form
             return;
         }
 
-        refreshTimer.Interval = seconds * 1000;
+        intervalMilliseconds = seconds * 1000;
         intervalError.Visible = false;
+
+        if (refreshTimer.Enabled)
+        {
+            ScheduleNextSample();
+        }
     }
 
     private async void RefreshTemperatures(object? sender, EventArgs args)
     {
         refreshTimer.Stop();
+        sampleStartedAt = Stopwatch.GetTimestamp();
 
         TemperatureSample sample;
         try
@@ -166,6 +174,13 @@ internal sealed class TemperatureWindow : Form
         DisplayReading(gpuValue, gpuDevice, sample.Gpu);
         lastSample.Text = $"Last sampled: {sample.Timestamp.ToLocalTime():HH:mm:ss}";
         details.SetToolTip(lastSample, sample.Timestamp.ToString("O", CultureInfo.InvariantCulture));
+        ScheduleNextSample();
+    }
+
+    private void ScheduleNextSample()
+    {
+        var elapsed = Stopwatch.GetElapsedTime(sampleStartedAt).TotalMilliseconds;
+        refreshTimer.Interval = Math.Max(1, (int)Math.Ceiling(intervalMilliseconds - elapsed));
         refreshTimer.Start();
     }
 
