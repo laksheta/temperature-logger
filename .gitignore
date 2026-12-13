@@ -1,0 +1,11 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+
+# Local Visual Studio state
+.vs/
+*.user
+*.suo
+
+# Local temperature logs
+logs/
