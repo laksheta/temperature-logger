@@ -2,7 +2,13 @@
 
 [Project overview](../README.md) · [Visual overview](../visuals/README.md)
 
-## Build and run
+## Download and run
+
+Download [TemperatureLogger.exe for Windows x64](https://github.com/laksheta/temperature-logger/releases/latest/download/TemperatureLogger.exe) from GitHub Releases, then open it in File Explorer. The executable includes the .NET runtime and runs directly.
+
+For the Ryzen package temperature, install the signed [PawnIO driver](https://pawnio.eu/). If the CPU field still shows **Unavailable**, close the app and open it using **Run as administrator**.
+
+## Build from source
 
 Install the .NET 10 SDK on Windows 11. Run these commands from the repository root.
 
@@ -14,7 +20,7 @@ dotnet run --project app/TemperatureLogger.csproj --configuration Release
 To package a self-contained Windows x64 executable, run the following command. Open `app/bin/publish/win-x64/TemperatureLogger.exe` when the build finishes.
 
 ```powershell
-dotnet publish app/TemperatureLogger.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output app/bin/publish/win-x64
+dotnet publish app/TemperatureLogger.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true --output app/bin/publish/win-x64
 ```
 
 ## Read temperatures
