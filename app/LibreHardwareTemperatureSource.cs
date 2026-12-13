@@ -62,6 +62,16 @@ internal sealed class LibreHardwareTemperatureSource : IDisposable
 
         try
         {
+            // A failed driver read can leave Value unchanged. A successful update
+            // repopulates Min even when the temperature stays the same.
+            foreach (var sensor in device.Sensors)
+            {
+                if (sensor.SensorType == SensorType.Temperature)
+                {
+                    sensor.ResetMin();
+                }
+            }
+
             device.Update();
 
             var sensors = device.Sensors;
@@ -72,7 +82,7 @@ internal sealed class LibreHardwareTemperatureSource : IDisposable
                     candidate.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
                 // An inaccessible processor register can be reported as zero by the provider.
-                if (sensor?.Value is float value && float.IsFinite(value) && value != 0)
+                if (sensor?.Min is not null && sensor.Value is float value && float.IsFinite(value) && value != 0)
                 {
                     return new TemperatureReading(value, device.Name, sensor.Name);
                 }
