@@ -2,15 +2,28 @@
 
 [Project overview](../README.md) · [Visual overview](../visuals/README.md)
 
-## Phase 1
+## Build and run
 
-Use C# and LibreHardwareMonitorLib to read sensors directly. Keep sensor access separate from the window so the same samples can later feed CSV export or a fan controller.
+Install the .NET 10 SDK on Windows 11. Run these commands from the repository root.
 
-- Read the CPU package or control sensor. On the Ryzen 7 260, start by checking the reported CPU package and Tctl/Tdie sensors.
-- Select the discrete NVIDIA GPU on the first test laptop. The integrated GPU must never fill in for a missing RTX 5050 reading.
-- Create one sample per refresh with a `DateTimeOffset` timestamp and nullable CPU and GPU temperatures in °C. The sampling interval is a separate setting.
-- Display both readings and the latest local sample time. Start at two seconds and apply a valid, positive interval change while the app is open.
-- Show **Unavailable** for an absent reading, keep refreshing the other sensor, and show the temperature again when the reading returns.
+```powershell
+dotnet build app/TemperatureLogger.csproj --configuration Release
+dotnet run --project app/TemperatureLogger.csproj --configuration Release
+```
+
+To package a self-contained Windows x64 executable, run the following command. Open `app/bin/publish/win-x64/TemperatureLogger.exe` when the build finishes.
+
+```powershell
+dotnet publish app/TemperatureLogger.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output app/bin/publish/win-x64
+```
+
+## Read temperatures
+
+The window shows the CPU package temperature, NVIDIA GPU core temperature, and the local time of the latest sample. The refresh starts at two seconds. Enter a whole number from 1 to 3600 and select **Apply** to change it while the app is open. Hover over a reading for the sensor name or over the last sample time for its full timestamp and UTC offset.
+
+The app reads sensors directly through LibreHardwareMonitorLib. It samples the CPU package or control sensor and selects an NVIDIA device for the GPU field. A missing reading displays **Unavailable** while the other reading continues to update.
+
+The Ryzen package sensor uses PawnIO, and some sensor access may require administrator privileges. The NVIDIA GPU can report independently. [LibreHardwareMonitor sensor access](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor#librehardwaremonitorlib) · [PawnIO](https://pawnio.eu/)
 
 ## Later phases
 

@@ -6,11 +6,11 @@ A Windows 11 desktop app for reading CPU and GPU temperatures directly. Later re
 
 ## Status
 
-The repository is ready for Phase 1 development. The first test machine is an ASUS TUF Gaming A16 FA608UH with a Ryzen 7 260 and an NVIDIA GeForce RTX 5050 Laptop GPU.
+The Phase 1 Windows app builds and runs. Live RTX 5050 temperatures are verified on the ASUS TUF Gaming A16 FA608UH. The Ryzen 7 260 package reading still needs a hardware check.
 
 ## Project files
 
-- [Windows app design](app/README.md)
+- [Build and run the Windows app](app/README.md)
 - [First milestone · Live temperatures](milestones/01-live-temperatures/README.md)
 - [Build and test plan](tests/README.md)
 - [Bluetooth Vortex Cooling Pad](https://github.com/laksheta/vortex-bluetooth-cooling-pad) · Companion fan controller project
