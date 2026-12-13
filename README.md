@@ -7,6 +7,14 @@ A Windows 11 desktop app for reading CPU and GPU temperatures directly. Later re
 1. Download [TemperatureLogger.exe for Windows x64](https://github.com/laksheta/temperature-logger/releases/latest/download/TemperatureLogger.exe).
 2. Open the downloaded file from File Explorer. The app is self-contained and runs directly.
 
+### If CPU package shows Unavailable
+
+Some CPU sensors, including the Ryzen 7 260 package sensor, need the PawnIO driver.
+
+1. Download and install the signed **Official edition**. [PawnIO download](https://pawnio.eu/)
+2. Close and reopen Temperature Logger.
+3. If the reading is still unavailable, right-click `TemperatureLogger.exe` and select **Run as administrator**. [LibreHardwareMonitor sensor access](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor#librehardwaremonitorlib)
+
 ![Temperature Logger showing the recorded Ryzen 7 260 and RTX 5050 readings](visuals/temperature-logger.png)
 
 *App preview rendered from a sample recorded on the ASUS TUF Gaming A16.*
