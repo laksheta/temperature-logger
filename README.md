@@ -18,4 +18,5 @@ The repository is ready for Phase 1 development. The first test machine is an AS
 ## Project files
 
 - [Windows app design](app/README.md)
+- [Build and test plan](tests/README.md)
 - [Bluetooth Vortex Cooling Pad](https://github.com/laksheta/vortex-bluetooth-cooling-pad) · Companion fan controller project
