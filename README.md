@@ -2,13 +2,18 @@
 
 A Windows 11 desktop app for reading CPU and GPU temperatures directly. Later releases will add CSV logging and use live samples for optional fan control.
 
-![Temperature Logger on Windows showing an RTX 5050 reading and an unavailable CPU package reading](visuals/temperature-logger.png)
+## Download and run
+
+1. Download [TemperatureLogger.exe for Windows x64](https://github.com/laksheta/temperature-logger/releases/latest/download/TemperatureLogger.exe).
+2. Open the downloaded file from File Explorer. The app is self-contained and runs directly.
+
+![Temperature Logger showing live Ryzen 7 260 and RTX 5050 temperatures on Windows](visuals/temperature-logger.jpg)
 
 [Visual overview](visuals/README.md)
 
 ## Status
 
-The Phase 1 Windows app builds and runs. Live RTX 5050 temperatures are verified on the ASUS TUF Gaming A16 FA608UH. The Ryzen 7 260 package reading still needs a hardware check.
+Phase 1 is complete. Live Ryzen 7 260 package and RTX 5050 GPU temperatures were verified on the ASUS TUF Gaming A16 FA608UH. The CPU reading was verified with PawnIO installed and the app running as administrator.
 
 ## Project files
 

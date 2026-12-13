@@ -14,4 +14,5 @@
 
 | Date | Build | CPU sensor | GPU sensor | Interval and missing-reading checks | Result |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | Release, Windows x64 | Ryzen 7 260 package unavailable without PawnIO | RTX 5050 Laptop GPU / GPU Core updated from 38.8 °C to 46.7 °C during a short CUDA workload | Simulated readings passed the 2-to-1-second change, invalid input, missing sensor recovery, and timestamp checks | CPU hardware check pending |
+| 2026-12-13 | Release, Windows x64 | Ryzen 7 260 package unavailable without PawnIO | RTX 5050 Laptop GPU / GPU Core updated from 38.8 °C to 46.7 °C during a short CUDA workload | Simulated readings passed the 2-to-1-second change, invalid input, missing sensor recovery, and timestamp checks | GPU and simulated checks passed before PawnIO was installed. |
+| 2026-12-13 | Release, Windows x64 | Ryzen 7 260 package displayed 46.1 °C with PawnIO installed and the app running as administrator | RTX 5050 Laptop GPU displayed 45.9 °C in the same sample | Both readings and the local sample time were visible in the running app. | Live CPU and GPU readings verified. |
