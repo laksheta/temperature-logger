@@ -1,6 +1,6 @@
 # Temperature Logger
 
-A Windows 11 desktop app for reading CPU and GPU temperatures directly. Phase 2 plans to add session recording, temperature history, and CSV export.
+A Windows 11 desktop app for monitoring CPU and GPU temperatures, reviewing recorded sessions on a chart, and exporting them to CSV.
 
 ## Download and run
 
@@ -15,15 +15,15 @@ Some CPU sensors, including the Ryzen 7 260 package sensor, need the PawnIO driv
 2. Close and reopen Temperature Logger.
 3. If the reading is still unavailable, right-click `TemperatureLogger.exe` and select **Run as administrator**. [LibreHardwareMonitor sensor access](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor#librehardwaremonitorlib)
 
-![Temperature Logger showing the recorded Ryzen 7 260 and RTX 5050 readings](visuals/temperature-logger.png)
+![Temperature Logger displaying an example CPU and GPU recording with an in-app history chart](visuals/temperature-logger.png)
 
-*App preview rendered from a sample recorded on the ASUS TUF Gaming A16.*
+*Example recording rendered in Temperature Logger.*
 
 [Visual overview](visuals/README.md)
 
 ## Status
 
-Phase 1 is complete. Live Ryzen 7 260 package and RTX 5050 GPU temperatures were verified on the ASUS TUF Gaming A16 FA608UH. The CPU reading was verified with PawnIO installed and the app running as administrator.
+Phase 2 recording, history, and CSV export are available in v0.2.0. Live Ryzen 7 260 package and RTX 5050 GPU temperatures were verified on the ASUS TUF Gaming A16 FA608UH. The CPU reading was verified with PawnIO installed and the app running as administrator.
 
 ## Project files
 

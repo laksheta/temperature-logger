@@ -31,6 +31,12 @@ The app reads sensors directly through LibreHardwareMonitorLib. It samples the C
 
 The Ryzen package sensor uses PawnIO, and some sensor access may require administrator privileges. The NVIDIA GPU can report independently. [LibreHardwareMonitor sensor access](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor#librehardwaremonitorlib) · [PawnIO](https://pawnio.eu/)
 
-## Planned features
+## Record and review a session
 
-See the [Phase 2 plan](../milestones/02-recording-and-history/README.md) for session recording, the in-app temperature chart, and CSV export.
+1. Select **Start recording** to take a sample and begin plotting CPU and GPU temperatures.
+2. Watch the chart while recording. **Refresh now** adds a sample, and changes to the sampling interval appear in the spacing between points. Hover over the chart to see a sample's local time and temperatures.
+3. Select **Stop recording** to keep the chart available for review. Select **Export CSV** and choose a location to save the session.
+
+The chart uses elapsed time and shows gaps for unavailable sensors. The session stays in memory until you start another recording or close the app.
+
+The CSV columns are `timestamp`, `cpu_temp_c`, and `gpu_temp_c`. Timestamps include the UTC offset, and missing readings are blank. If your spreadsheet uses a different regional format, import the file with a comma delimiter and a period decimal separator. Import the timestamp column as text to preserve the full offset.
